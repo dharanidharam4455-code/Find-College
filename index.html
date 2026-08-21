@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College Details Finder</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+
+    .card {
+      width: min(720px, 100%);
+      padding: 36px;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 12px 35px rgba(31, 41, 55, 0.12);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      color: #f8af50;
+    }
+
+    .subtitle {
+      margin: 0 0 28px;
+      color: #6b7280;
+    }
+
+    .background-section {
+      background: linear-gradient(135deg, rgba(232, 244, 248, 0.95) 0%, rgba(240, 248, 251, 0.95) 100%), 
+                  url('https://images.unsplash.com/photo-1523806377407-8bd3c3318a25?w=800&q=80') center/cover no-repeat;
+      border-left: 4px solid #1463c3;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 32px;
+      box-shadow: 0 2px 8px rgba(20, 99, 195, 0.08);
+    }
+
+    .background-section h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      color: #992907;
+    }
+
+    .background-section p {
+      margin: 0 0 14px;
+      color: #4b5563;
+      line-height: 1.6;
+    }
+
+    .background-section ul {
+      margin: 16px 0;
+      padding-left: 24px;
+      color: #4b5563;
+    }
+
+    .background-section li {
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .search-section {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: 0.2s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #1463c3;
+      box-shadow: 0 0 0 3px rgba(20, 99, 195, 0.1);
+    }
+
+    .search-btn {
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      color: white;
+      background: #1463c3;
+      transition: 0.2s ease;
+    }
+
+    .search-btn:hover {
+      background: #0d4e9d;
+      transform: translateY(-1px);
+    }
+
+    .error-msg {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #fee;
+      color: #c33;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .suggestions-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      display: none;
+      box-shadow: 0 4px 12px rgba(31, 41, 55, 0.1);
+      z-index: 1000;
+    }
+
+    .suggestions-dropdown.show {
+      display: block;
+    }
+
+    .suggestion-item {
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #e5e7eb;
+      transition: 0.2s ease;
+    }
+
+    .suggestion-item:hover {
+      background: #f0f4f8;
+      color: #1463c3;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-section {
+      position: relative;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+      display: none;
+      margin-bottom: 28px;
+    }
+
+    .details.show {
+      display: block;
+    }
+
+    .detail-group {
+      margin-bottom: 24px;
+    }
+
+    .detail-group h3 {
+      margin: 0 0 12px;
+      color: #123a72;
+      font-size: 18px;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 8px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .detail {
+      padding: 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #fafcff;
+    }
+
+    .detail small {
+      display: block;
+      margin-bottom: 6px;
+      color: #6b7280;
+    }
+
+    .detail strong {
+      color: #1f2937;
+    }
+
+    .detail a {
+      color: #1463c3;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .detail a:hover {
+      text-decoration: underline;
+    }
+
+    .departments-list, .staff-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .departments-list li, .staff-list li {
+      padding: 6px 0;
+      color: #1f2937;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .departments-list li:last-child, .staff-list li:last-child {
+      border-bottom: none;
+    }
+
+    .fees-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .fees-item:last-child {
+      border-bottom: none;
+    }
+
+    .fees-label {
+      color: #6b7280;
+    }
+
+    .fees-value {
+      color: #1f2937;
+      font-weight: 600;
+    }
+
+    .download-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 18px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      color: white;
+      background: #1463c3;
+      transition: 0.2s ease;
+      display: none;
+    }
+
+    .download-btn.show {
+      display: block;
+    }
+
+    .download-btn:hover {
+      background: #0d4e9d;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 560px) {
+      .card { padding: 24px; }
+      .details { grid-template-columns: 1fr; }
+      .search-section { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>College Details Finder</h1>
+    <p class="subtitle">Search for a college to view its details.</p>
+
+    <div class="background-section">
+      <h2>About This College Finder</h2>
+      <p>Welcome to the Tamil Nadu College Details Finder! This comprehensive platform provides detailed information about top educational institutions across Tamil Nadu, including:</p>
+      <ul>
+        <li><strong>Premier Institutions:</strong> IITs and other top engineering colleges</li>
+        <li><strong>Academic Excellence:</strong> Information about departments and academic programs</li>
+        <li><strong>Campus Information:</strong> Contact details, locations, and institutional leadership</li>
+        <li><strong>Financial Details:</strong> Fee structures for general, SC/ST, and hostel accommodation</li>
+        <li><strong>Faculty & Staff:</strong> Key administrative and departmental heads</li>
+      </ul>
+      <p><strong>Why Choose Tamil Nadu?</strong> Tamil Nadu is home to some of India's most prestigious engineering and educational institutions. Our tool helps you explore and compare colleges to make informed decisions about your academic future.</p>
+    </div>
+
+    <div class="search-section">
+      <input 
+        type="text" 
+        class="search-input" 
+        id="collegeName" 
+        placeholder="Enter college name (e.g., IIT, Anna, NIT, VIT, SRM, PSG...)" 
+        onkeypress="if(event.key==='Enter') searchCollege()"
+        oninput="showSuggestions()"
+      />
+      <button class="search-btn" onclick="searchCollege()">Search</button>
+    </div>
+
+    <div id="suggestionsDropdown" class="suggestions-dropdown"></div>
+    <div class="error-msg" id="errorMsg"></div>
+
+    <section class="details" id="details"></section>
+
+    <button class="download-btn" id="downloadBtn" onclick="downloadCollegeDetails()">
+      Download College Details
+    </button>
+  </main>
+
+  <script>
+    // Comprehensive Tamil Nadu Colleges Database
+    const collegeDatabase = {
+      "iitmadras": {
+        "College Name": "Indian Institute of Technology Madras",
+        "College Code": "IIT-MAD-1961",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1959",
+        "Principal": "Prof. V. Kamakoti",
+        "Email": "registrar@iitm.ac.in",
+        "Website": "https://www.iitm.ac.in",
+        "Departments": ["Computer Science", "Electrical Engineering", "Mechanical Engineering", "Civil Engineering", "Aerospace Engineering", "Chemical Engineering", "Physics", "Mathematics"],
+        "Staff": [
+          "Prof. V. Kamakoti - Director",
+          "Dr. Rupesh Nasre - HOD (CSE)",
+          "Prof. Grama Narayanan - HOD (ME)",
+          "Dr. Sriram - HOD (EE)",
+          "Prof. Subramaniam - Registrar"
+        ],
+        "Fees": {
+          "General": "₹2,50,000/year",
+          "SC/ST": "₹1,25,000/year",
+          "Hostel": "₹70,000/year",
+          "Other Charges": "₹40,000/year"
+        }
+      },
+      "annauni": {
+        "College Name": "Anna University, Chennai",
+        "College Code": "AU-CHE-1969",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1978",
+        "Principal": "Prof. M. K. Surappa",
+        "Email": "registrar@annauniv.edu.in",
+        "Website": "https://www.annauniv.edu.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Chemical", "Electrical"],
+        "Staff": [
+          "Prof. M. K. Surappa - Vice-Chancellor",
+          "Dr. Sundararajan - HOD (CSE)",
+          "Prof. Ramachandran - HOD (IT)",
+          "Dr. Jayakumar - HOD (ECE)",
+          "Ms. Priya Raj - Academic Officer"
+        ],
+        "Fees": {
+          "General": "₹1,80,000/year",
+          "SC/ST": "₹90,000/year",
+          "Hostel": "₹45,000/year",
+          "Other Charges": "₹25,000/year"
+        }
+      },
+      "nitr": {
+        "College Name": "National Institute of Technology Tiruchirappalli",
+        "College Code": "NIT-TCR-1964",
+        "Location": "Tiruchirappalli, Tamil Nadu",
+        "Established": "1964",
+        "Principal": "Prof. P. Sriramkumar",
+        "Email": "director@nitt.edu",
+        "Website": "https://www.nitt.edu",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Chemical", "Electrical"],
+        "Staff": [
+          "Prof. P. Sriramkumar - Director",
+          "Dr. Aravind - HOD (CSE)",
+          "Prof. Sakthivel - HOD (IT)",
+          "Dr. Ramamurthy - HOD (ME)",
+          "Prof. Baskaran - Placement Officer"
+        ],
+        "Fees": {
+          "General": "₹2,00,000/year",
+          "SC/ST": "₹1,00,000/year",
+          "Hostel": "₹50,000/year",
+          "Other Charges": "₹28,000/year"
+        }
+      },
+      "vellore": {
+        "College Name": "Vellore Institute of Technology, Vellore",
+        "College Code": "VIT-VEL-1984",
+        "Location": "Vellore, Tamil Nadu",
+        "Established": "1984",
+        "Principal": "Dr. G. Viswanathan",
+        "Email": "admission@vit.ac.in",
+        "Website": "https://www.vit.ac.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Biomedical", "Chemical"],
+        "Staff": [
+          "Dr. G. Viswanathan - Chancellor",
+          "Prof. Anand Kumar - HOD (CSE)",
+          "Dr. Rithesh Narayanan - HOD (IT)",
+          "Prof. Bharthi - HOD (ECE)",
+          "Ms. Divya - Career Services"
+        ],
+        "Fees": {
+          "General": "₹2,20,000/year",
+          "SC/ST": "₹1,10,000/year",
+          "Hostel": "₹60,000/year",
+          "Other Charges": "₹32,000/year"
+        }
+      },
+      "srmkattankulathur": {
+        "College Name": "SRM Institute of Science and Technology, Kattankulathur",
+        "College Code": "SRM-KTK-1985",
+        "Location": "Kattankulathur, Tamil Nadu",
+        "Established": "1985",
+        "Principal": "Dr. P. Sriramkumar",
+        "Email": "admissions@srmist.edu.in",
+        "Website": "https://www.srmist.edu.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Biomedical"],
+        "Staff": [
+          "Dr. P. Sriramkumar - Chancellor",
+          "Prof. Ashok Kumar - HOD (CSE)",
+          "Dr. Venkatesh - HOD (IT)",
+          "Prof. Divya Sharma - HOD (ECE)",
+          "Ms. Pooja - Placement Director"
+        ],
+        "Fees": {
+          "General": "₹1,85,000/year",
+          "SC/ST": "₹92,500/year",
+          "Hostel": "₹48,000/year",
+          "Other Charges": "₹22,000/year"
+        }
+      },
+      "psg": {
+        "College Name": "PSG College of Technology, Coimbatore",
+        "College Code": "PSG-COI-1951",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "1951",
+        "Principal": "Dr. G. Ranganathan",
+        "Email": "director@psgtech.ac.in",
+        "Website": "https://www.psgtech.ac.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Chemical", "Electrical", "Production"],
+        "Staff": [
+          "Dr. G. Ranganathan - Principal",
+          "Prof. Narayanan - HOD (CSE)",
+          "Dr. Subramanian - HOD (ME)",
+          "Prof. Ramachandran - HOD (ECE)",
+          "Ms. Lakshmi - Academic Registrar"
+        ],
+        "Fees": {
+          "General": "₹2,00,000/year",
+          "SC/ST": "₹1,00,000/year",
+          "Hostel": "₹55,000/year",
+          "Other Charges": "₹30,000/year"
+        }
+      },
+      "cit": {
+        "College Name": "Coimbatore Institute of Technology, Coimbatore",
+        "College Code": "CIT-COI-1956",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "1956",
+        "Principal": "Prof. K. Vivekanandan",
+        "Email": "info@citcoimbatore.edu.in",
+        "Website": "https://www.citcoimbatore.edu.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Prof. K. Vivekanandan - Principal",
+          "Dr. Mohan - HOD (CSE)",
+          "Prof. Sathish - HOD (IT)",
+          "Dr. Ramesh - HOD (ECE)",
+          "Ms. Saravana - Student Affairs"
+        ],
+        "Fees": {
+          "General": "₹1,60,000/year",
+          "SC/ST": "₹80,000/year",
+          "Hostel": "₹42,000/year",
+          "Other Charges": "₹20,000/year"
+        }
+      },
+      "tce": {
+        "College Name": "Thiagarajar College of Engineering, Madurai",
+        "College Code": "TCE-MAD-1957",
+        "Location": "Madurai, Tamil Nadu",
+        "Established": "1957",
+        "Principal": "Prof. Dr. M. Thamizhmani",
+        "Email": "principal@tce.edu",
+        "Website": "https://www.tce.edu",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Chemical"],
+        "Staff": [
+          "Prof. Dr. M. Thamizhmani - Principal",
+          "Dr. Selvakumar - HOD (CSE)",
+          "Prof. Murugesh - HOD (IT)",
+          "Dr. Ramachandran - HOD (ME)",
+          "Ms. Lakshmi - Academic Coordinator"
+        ],
+        "Fees": {
+          "General": "₹1,55,000/year",
+          "SC/ST": "₹77,500/year",
+          "Hostel": "₹40,000/year",
+          "Other Charges": "₹18,000/year"
+        }
+      },
+      "sastra": {
+        "College Name": "SASTRA Deemed University, Thanjavur",
+        "College Code": "SASTRA-THJ-1984",
+        "Location": "Thanjavur, Tamil Nadu",
+        "Established": "1984",
+        "Principal": "Prof. Srinivasan",
+        "Email": "admissions@sastra.edu",
+        "Website": "https://www.sastra.edu",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Chemical", "Aeronautical"],
+        "Staff": [
+          "Prof. Srinivasan - Vice-Chancellor",
+          "Dr. Naveen - HOD (CSE)",
+          "Prof. Hari - HOD (IT)",
+          "Dr. Kumar - HOD (Aero)",
+          "Ms. Priya - Placement Cell"
+        ],
+        "Fees": {
+          "General": "₹1,70,000/year",
+          "SC/ST": "₹85,000/year",
+          "Hostel": "₹45,000/year",
+          "Other Charges": "₹22,000/year"
+        }
+      },
+      "amrita": {
+        "College Name": "Amrita Vishwa Vidyapeetham, Coimbatore",
+        "College Code": "AMRITA-COI-1990",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "1990",
+        "Principal": "Dr. Premlal George",
+        "Email": "admissions@amrita.edu",
+        "Website": "https://www.amrita.edu",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Electrical", "Biomedical", "Information Technology"],
+        "Staff": [
+          "Dr. Premlal George - Pro-Chancellor",
+          "Prof. Balamurugan - HOD (CSE)",
+          "Dr. Srujan - HOD (IT)",
+          "Prof. Easwaramoorthy - HOD (ME)",
+          "Ms. Anitha - Student Services"
+        ],
+        "Fees": {
+          "General": "₹1,90,000/year",
+          "SC/ST": "₹95,000/year",
+          "Hostel": "₹50,000/year",
+          "Other Charges": "₹25,000/year"
+        }
+      },
+      "ssn": {
+        "College Name": "SSN College of Engineering, Chennai",
+        "College Code": "SSN-CHE-1996",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1996",
+        "Principal": "Prof. S. P. Natarajan",
+        "Email": "principal@ssn.edu.in",
+        "Website": "https://www.ssn.edu.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Prof. S. P. Natarajan - Principal",
+          "Dr. Anand - HOD (CSE)",
+          "Prof. Ramkumar - HOD (IT)",
+          "Dr. Ashok - HOD (ECE)",
+          "Ms. Divya - Placement Officer"
+        ],
+        "Fees": {
+          "General": "₹1,75,000/year",
+          "SC/ST": "₹87,500/year",
+          "Hostel": "₹48,000/year",
+          "Other Charges": "₹24,000/year"
+        }
+      },
+      "gctcoimb": {
+        "College Name": "Government College of Technology, Coimbatore",
+        "College Code": "GCT-COI-1961",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "1961",
+        "Principal": "Prof. S. Karthikeyan",
+        "Email": "principal@gctcbe.ac.in",
+        "Website": "https://www.gctcbe.ac.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Production"],
+        "Staff": [
+          "Prof. S. Karthikeyan - Principal",
+          "Dr. Chinnasamy - HOD (CSE)",
+          "Prof. Balachandran - HOD (IT)",
+          "Dr. Ramesh - HOD (ME)",
+          "Ms. Suganya - Academic Office"
+        ],
+        "Fees": {
+          "General": "₹1,20,000/year",
+          "SC/ST": "₹60,000/year",
+          "Hostel": "₹35,000/year",
+          "Other Charges": "₹15,000/year"
+        }
+      },
+      "mit": {
+        "College Name": "Madras Institute of Technology, Chennai",
+        "College Code": "MIT-CHE-1956",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1956",
+        "Principal": "Prof. A. Jayakumar",
+        "Email": "director@annauniv.edu.in",
+        "Website": "https://www.mit.edu.in",
+        "Departments": ["Civil Engineering", "Mechanical Engineering", "Electrical Engineering", "Production Engineering", "Thermal Engineering"],
+        "Staff": [
+          "Prof. A. Jayakumar - Principal",
+          "Dr. Sakthivel - HOD (CE)",
+          "Prof. Sundararaman - HOD (ME)",
+          "Dr. Ramachandran - HOD (EE)",
+          "Ms. Meera - Academic Registrar"
+        ],
+        "Fees": {
+          "General": "₹1,40,000/year",
+          "SC/ST": "₹70,000/year",
+          "Hostel": "₹40,000/year",
+          "Other Charges": "₹18,000/year"
+        }
+      },
+      "loyola": {
+        "College Name": "Loyola College, Chennai",
+        "College Code": "LOYOLA-CHE-1925",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1925",
+        "Principal": "Prof. Rev. Dr. N. Mariaraj",
+        "Email": "principal@loyola.ac.in",
+        "Website": "https://www.loyola.ac.in",
+        "Departments": ["Science", "Arts", "Commerce", "Computer Science", "Physics", "Chemistry", "Biology"],
+        "Staff": [
+          "Prof. Rev. Dr. N. Mariaraj - Principal",
+          "Dr. Xavier - HOD (Physics)",
+          "Prof. Kumaran - HOD (Chemistry)",
+          "Dr. Sathish - HOD (Biology)",
+          "Ms. Caroline - Academic Affairs"
+        ],
+        "Fees": {
+          "General": "₹80,000/year",
+          "SC/ST": "₹40,000/year",
+          "Hostel": "₹30,000/year",
+          "Other Charges": "₹12,000/year"
+        }
+      },
+      "mcc": {
+        "College Name": "Madras Christian College, Chennai",
+        "College Code": "MCC-CHE-1837",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1837",
+        "Principal": "Prof. Dr. A. Stephen Raj",
+        "Email": "principal@mcc.edu.in",
+        "Website": "https://www.mcc.edu.in",
+        "Departments": ["Science", "Arts", "Commerce", "English", "History", "Economics"],
+        "Staff": [
+          "Prof. Dr. A. Stephen Raj - Principal",
+          "Dr. Srinivasan - HOD (Science)",
+          "Prof. Murugappan - HOD (Arts)",
+          "Dr. Ramanathan - HOD (Commerce)",
+          "Ms. Patricia - Student Welfare"
+        ],
+        "Fees": {
+          "General": "₹75,000/year",
+          "SC/ST": "₹37,500/year",
+          "Hostel": "₹28,000/year",
+          "Other Charges": "₹10,000/year"
+        }
+      },
+      "stella": {
+        "College Name": "Stella Maris College, Chennai",
+        "College Code": "STELLA-CHE-1951",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1951",
+        "Principal": "Prof. Dr. Sr. Geeta Premakumar",
+        "Email": "principal@stellamaris.ac.in",
+        "Website": "https://www.stellamaris.ac.in",
+        "Departments": ["Science", "Arts", "Commerce", "Physics", "Chemistry", "Zoology"],
+        "Staff": [
+          "Prof. Dr. Sr. Geeta Premakumar - Principal",
+          "Dr. Vijaya - HOD (Science)",
+          "Prof. Anitha - HOD (Arts)",
+          "Dr. Saranya - HOD (Commerce)",
+          "Ms. Amirtham - Academic Coordination"
+        ],
+        "Fees": {
+          "General": "₹70,000/year",
+          "SC/ST": "₹35,000/year",
+          "Hostel": "₹32,000/year",
+          "Other Charges": "₹10,000/year"
+        }
+      },
+      "presidency": {
+        "College Name": "Presidency College, Chennai",
+        "College Code": "PRESIDENCY-CHE-1840",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1840",
+        "Principal": "Prof. B. Anantha Krishnan",
+        "Email": "principal@presidency.edu.in",
+        "Website": "https://www.presidency.edu.in",
+        "Departments": ["Science", "Arts", "Commerce", "Economics", "English", "History"],
+        "Staff": [
+          "Prof. B. Anantha Krishnan - Principal",
+          "Dr. Hariharan - HOD (Science)",
+          "Prof. Madhusudanan - HOD (Arts)",
+          "Dr. Lakshmi - HOD (Commerce)",
+          "Ms. Revathi - Academic Office"
+        ],
+        "Fees": {
+          "General": "₹65,000/year",
+          "SC/ST": "₹32,500/year",
+          "Hostel": "₹28,000/year",
+          "Other Charges": "₹8,000/year"
+        }
+      },
+      "bharathiar": {
+        "College Name": "Bharathiar University, Coimbatore",
+        "College Code": "BHARATHIAR-COI-1982",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "1982",
+        "Principal": "Prof. A. Pandurangan",
+        "Email": "registrar@buc.edu.in",
+        "Website": "https://www.buc.edu.in",
+        "Departments": ["Science", "Arts", "Commerce", "Engineering", "Computer Applications"],
+        "Staff": [
+          "Prof. A. Pandurangan - Vice-Chancellor",
+          "Dr. Sundaram - Dean (Science)",
+          "Prof. Shanmugam - Dean (Arts)",
+          "Dr. Prakash - Dean (Commerce)",
+          "Ms. Kavya - Academic Registrar"
+        ],
+        "Fees": {
+          "General": "₹1,00,000/year",
+          "SC/ST": "₹50,000/year",
+          "Hostel": "₹35,000/year",
+          "Other Charges": "₹15,000/year"
+        }
+      },
+      "madrasuni": {
+        "College Name": "University of Madras, Chennai",
+        "College Code": "MADRAS-UNI-1857",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1857",
+        "Principal": "Prof. A. Vaidehi",
+        "Email": "registrar@unom.ac.in",
+        "Website": "https://www.unom.ac.in",
+        "Departments": ["Science", "Arts", "Commerce", "Advanced Studies", "Research"],
+        "Staff": [
+          "Prof. A. Vaidehi - Vice-Chancellor",
+          "Dr. Prabhakaran - Dean (Science)",
+          "Prof. Ramakrishnan - Dean (Arts)",
+          "Dr. Natarajan - Dean (Commerce)",
+          "Ms. Priya - Academic Affairs"
+        ],
+        "Fees": {
+          "General": "₹90,000/year",
+          "SC/ST": "₹45,000/year",
+          "Hostel": "₹30,000/year",
+          "Other Charges": "₹12,000/year"
+        }
+      },
+      "alagappa": {
+        "College Name": "Alagappa University, Karaikudi",
+        "College Code": "ALAGAPPA-KRD-1989",
+        "Location": "Karaikudi, Tamil Nadu",
+        "Established": "1989",
+        "Principal": "Prof. C. Periasamy",
+        "Email": "registrar@alagappauniversity.ac.in",
+        "Website": "https://www.alagappauniversity.ac.in",
+        "Departments": ["Science", "Arts", "Commerce", "Engineering", "Management"],
+        "Staff": [
+          "Prof. C. Periasamy - Vice-Chancellor",
+          "Dr. Selvakumar - Dean (Science)",
+          "Prof. Ramakrishnan - Dean (Arts)",
+          "Dr. Sundar - Dean (Commerce)",
+          "Ms. Anjali - Placement Officer"
+        ],
+        "Fees": {
+          "General": "₹1,05,000/year",
+          "SC/ST": "₹52,500/year",
+          "Hostel": "₹36,000/year",
+          "Other Charges": "₹16,000/year"
+        }
+      },
+      "gces": {
+        "College Name": "Government College of Engineering, Salem",
+        "College Code": "GCE-SAL-1959",
+        "Location": "Salem, Tamil Nadu",
+        "Established": "1959",
+        "Principal": "Prof. Dr. S. Karthikeyan",
+        "Email": "principal@gcesalem.edu.in",
+        "Website": "https://www.gcesalem.edu.in",
+        "Departments": ["Computer Science", "Mechanical", "Civil", "Electrical", "Electronics"],
+        "Staff": [
+          "Prof. Dr. S. Karthikeyan - Principal",
+          "Dr. Mohan - HOD (CSE)",
+          "Prof. Balasubramaniam - HOD (ME)",
+          "Dr. Sameer - HOD (EE)",
+          "Ms. Kavya - Academic Coordination"
+        ],
+        "Fees": {
+          "General": "₹1,15,000/year",
+          "SC/ST": "₹57,500/year",
+          "Hostel": "₹33,000/year",
+          "Other Charges": "₹14,000/year"
+        }
+      },
+      "gcet": {
+        "College Name": "Government College of Engineering, Tirunelveli",
+        "College Code": "GCE-TNL-1962",
+        "Location": "Tirunelveli, Tamil Nadu",
+        "Established": "1962",
+        "Principal": "Prof. K. Ramachandran",
+        "Email": "principal@gcet.ac.in",
+        "Website": "https://www.gcet.ac.in",
+        "Departments": ["Computer Science", "Mechanical", "Civil", "Electrical", "Electronics"],
+        "Staff": [
+          "Prof. K. Ramachandran - Principal",
+          "Dr. Jayakumar - HOD (CSE)",
+          "Prof. Srinivasan - HOD (ME)",
+          "Dr. Prakash - HOD (EE)",
+          "Ms. Deepa - Student Services"
+        ],
+        "Fees": {
+          "General": "₹1,20,000/year",
+          "SC/ST": "₹60,000/year",
+          "Hostel": "₹34,000/year",
+          "Other Charges": "₹15,000/year"
+        }
+      },
+      "kumaraguru": {
+        "College Name": "Kumaraguru College of Technology, Coimbatore",
+        "College Code": "KCT-COI-1998",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "1998",
+        "Principal": "Prof. V. Arun",
+        "Email": "principal@kct.ac.in",
+        "Website": "https://www.kct.ac.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Electrical"],
+        "Staff": [
+          "Prof. V. Arun - Principal",
+          "Dr. Natesan - HOD (CSE)",
+          "Prof. Thirumurugan - HOD (IT)",
+          "Dr. Sathesh - HOD (ME)",
+          "Ms. Deepa - Placement Director"
+        ],
+        "Fees": {
+          "General": "₹1,50,000/year",
+          "SC/ST": "₹75,000/year",
+          "Hostel": "₹42,000/year",
+          "Other Charges": "₹20,000/year"
+        }
+      },
+      "kongu": {
+        "College Name": "Kongu Engineering College, Erode",
+        "College Code": "KEC-ERD-2001",
+        "Location": "Erode, Tamil Nadu",
+        "Established": "2001",
+        "Principal": "Prof. Dr. S. Sathiamoorthy",
+        "Email": "principal@kongu.edu",
+        "Website": "https://www.kongu.edu",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Chemical", "Electrical"],
+        "Staff": [
+          "Prof. Dr. S. Sathiamoorthy - Principal",
+          "Dr. Rameshkumar - HOD (CSE)",
+          "Prof. Thavamani - HOD (ECE)",
+          "Dr. Naresh - HOD (ME)",
+          "Ms. Aruna - Academic Affairs"
+        ],
+        "Fees": {
+          "General": "₹1,45,000/year",
+          "SC/ST": "₹72,500/year",
+          "Hostel": "₹40,000/year",
+          "Other Charges": "₹18,000/year"
+        }
+      },
+      "bannari": {
+        "College Name": "Bannari Amman Institute of Technology, Sathyamangalam",
+        "College Code": "BAIT-SAT-1996",
+        "Location": "Sathyamangalam, Tamil Nadu",
+        "Established": "1996",
+        "Principal": "Prof. Dr. R. Ponnusamy",
+        "Email": "director@bitsathy.ac.in",
+        "Website": "https://www.bitsathy.ac.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Chemical"],
+        "Staff": [
+          "Prof. Dr. R. Ponnusamy - Principal",
+          "Dr. Jayaraman - HOD (CSE)",
+          "Prof. Sundaram - HOD (ECE)",
+          "Dr. Venkatesh - HOD (ME)",
+          "Ms. Pooja - Student Support"
+        ],
+        "Fees": {
+          "General": "₹1,40,000/year",
+          "SC/ST": "₹70,000/year",
+          "Hostel": "₹38,000/year",
+          "Other Charges": "₹17,000/year"
+        }
+      },
+      "karpagam": {
+        "College Name": "Karpagam College of Engineering, Coimbatore",
+        "College Code": "KCE-COI-2003",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "2003",
+        "Principal": "Dr. A. Purushothaman",
+        "Email": "principal@kce.ac.in",
+        "Website": "https://www.kce.ac.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Electrical"],
+        "Staff": [
+          "Dr. A. Purushothaman - Principal",
+          "Prof. Ravichandran - HOD (CSE)",
+          "Dr. Kalaiselvi - HOD (ECE)",
+          "Prof. Muthupandi - HOD (ME)",
+          "Ms. Sundari - Academic Coordination"
+        ],
+        "Fees": {
+          "General": "₹1,35,000/year",
+          "SC/ST": "₹67,500/year",
+          "Hostel": "₹36,000/year",
+          "Other Charges": "₹16,000/year"
+        }
+      },
+      "skcet": {
+        "College Name": "Sri Krishna College of Engineering and Technology, Coimbatore",
+        "College Code": "SKCET-COI-2008",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "2008",
+        "Principal": "Prof. Dr. K. S. Easwaramoorthy",
+        "Email": "principal@skcet.ac.in",
+        "Website": "https://www.skcet.ac.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Prof. Dr. K. S. Easwaramoorthy - Principal",
+          "Dr. Balachandran - HOD (CSE)",
+          "Prof. Sujatha - HOD (IT)",
+          "Dr. Ramesh - HOD (ECE)",
+          "Ms. Kavya - Placement Officer"
+        ],
+        "Fees": {
+          "General": "₹1,38,000/year",
+          "SC/ST": "₹69,000/year",
+          "Hostel": "₹37,000/year",
+          "Other Charges": "₹16,500/year"
+        }
+      },
+      "hindustan": {
+        "College Name": "Hindustan Institute of Technology and Science, Chennai",
+        "College Code": "HITS-CHE-1985",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1985",
+        "Principal": "Dr. M. Kamaraju",
+        "Email": "principal@hindustanuniv.ac.in",
+        "Website": "https://www.hindustanuniv.ac.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Aeronautical", "Biomedical"],
+        "Staff": [
+          "Dr. M. Kamaraju - Vice-Chancellor",
+          "Prof. Arun - HOD (CSE)",
+          "Dr. Jayakumar - HOD (Aero)",
+          "Prof. Ramesh - HOD (BME)",
+          "Ms. Priya - Career Services"
+        ],
+        "Fees": {
+          "General": "₹1,80,000/year",
+          "SC/ST": "₹90,000/year",
+          "Hostel": "₹48,000/year",
+          "Other Charges": "₹22,000/year"
+        }
+      },
+      "saveetha": {
+        "College Name": "Saveetha Institute of Medical and Technical Sciences, Chennai",
+        "College Code": "SIMTS-CHE-1996",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1996",
+        "Principal": "Prof. Dr. A. S. Srinivasan",
+        "Email": "principal@saveetha.ac.in",
+        "Website": "https://www.saveetha.ac.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Biomedical", "Information Technology"],
+        "Staff": [
+          "Prof. Dr. A. S. Srinivasan - Vice-Chancellor",
+          "Dr. Kumar - HOD (CSE)",
+          "Prof. Santhosh - HOD (IT)",
+          "Dr. Jayachandran - HOD (BME)",
+          "Ms. Divya - Admissions"
+        ],
+        "Fees": {
+          "General": "₹1,75,000/year",
+          "SC/ST": "₹87,500/year",
+          "Hostel": "₹45,000/year",
+          "Other Charges": "₹20,000/year"
+        }
+      },
+      "sathyabama": {
+        "College Name": "Sathyabama Institute of Science and Technology, Chennai",
+        "College Code": "SIST-CHE-1987",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1987",
+        "Principal": "Dr. J. Sarathy",
+        "Email": "principal@sathyabama.ac.in",
+        "Website": "https://www.sathyabama.ac.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Dr. J. Sarathy - Vice-Chancellor",
+          "Prof. Ramakrishnan - HOD (CSE)",
+          "Dr. Anand - HOD (IT)",
+          "Prof. Srinivasan - HOD (ME)",
+          "Ms. Priya - Student Services"
+        ],
+        "Fees": {
+          "General": "₹1,72,000/year",
+          "SC/ST": "₹86,000/year",
+          "Hostel": "₹44,000/year",
+          "Other Charges": "₹19,000/year"
+        }
+      },
+      "rajalakshmi": {
+        "College Name": "Rajalakshmi Engineering College, Chennai",
+        "College Code": "REC-CHE-1997",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1997",
+        "Principal": "Prof. Dr. K. Sai Ramesh",
+        "Email": "principal@rajalakshmi.edu.in",
+        "Website": "https://www.rajalakshmi.edu.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Electrical"],
+        "Staff": [
+          "Prof. Dr. K. Sai Ramesh - Principal",
+          "Dr. Anand - HOD (CSE)",
+          "Prof. Priya - HOD (IT)",
+          "Dr. Ramesh - HOD (ME)",
+          "Ms. Sunanda - Academic Registrar"
+        ],
+        "Fees": {
+          "General": "₹1,65,000/year",
+          "SC/ST": "₹82,500/year",
+          "Hostel": "₹42,000/year",
+          "Other Charges": "₹19,000/year"
+        }
+      },
+      "easwari": {
+        "College Name": "Easwari Engineering College, Chennai",
+        "College Code": "EEC-CHE-1993",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1993",
+        "Principal": "Prof. Dr. K. Anbuselvan",
+        "Email": "principal@eec.srmuniv.ac.in",
+        "Website": "https://www.easwari.edu.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Prof. Dr. K. Anbuselvan - Principal",
+          "Dr. Mani - HOD (CSE)",
+          "Prof. Rakesh - HOD (IT)",
+          "Dr. Selvan - HOD (ECE)",
+          "Ms. Kavya - Student Affairs"
+        ],
+        "Fees": {
+          "General": "₹1,50,000/year",
+          "SC/ST": "₹75,000/year",
+          "Hostel": "₹40,000/year",
+          "Other Charges": "₹18,000/year"
+        }
+      },
+      "velammal": {
+        "College Name": "Velammal Engineering College, Chennai",
+        "College Code": "VEC-CHE-1996",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1996",
+        "Principal": "Prof. Dr. N. Santhanalakshmi",
+        "Email": "principal@velammal.edu.in",
+        "Website": "https://www.velammal.edu.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Prof. Dr. N. Santhanalakshmi - Principal",
+          "Dr. Subramani - HOD (CSE)",
+          "Prof. Sathish - HOD (IT)",
+          "Dr. Hari - HOD (ME)",
+          "Ms. Pooja - Career Guidance"
+        ],
+        "Fees": {
+          "General": "₹1,55,000/year",
+          "SC/ST": "₹77,500/year",
+          "Hostel": "₹41,000/year",
+          "Other Charges": "₹19,000/year"
+        }
+      },
+      "cit": {
+        "College Name": "Chennai Institute of Technology, Chennai",
+        "College Code": "CIT-CHE-2009",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "2009",
+        "Principal": "Prof. Dr. C. Mala",
+        "Email": "principal@citchennai.edu.in",
+        "Website": "https://www.citchennai.edu.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Prof. Dr. C. Mala - Principal",
+          "Dr. Ramakrishnan - HOD (CSE)",
+          "Prof. Sathyam - HOD (IT)",
+          "Dr. Suresh - HOD (ECE)",
+          "Ms. Anjali - Academic Coordination"
+        ],
+        "Fees": {
+          "General": "₹1,40,000/year",
+          "SC/ST": "₹70,000/year",
+          "Hostel": "₹38,000/year",
+          "Other Charges": "₹17,000/year"
+        }
+      },
+      "mepco": {
+        "College Name": "Mepco Schlenk Engineering College, Sivakasi",
+        "College Code": "MSEC-SVK-1994",
+        "Location": "Sivakasi, Tamil Nadu",
+        "Established": "1994",
+        "Principal": "Prof. Dr. D. Nageswara Rao",
+        "Email": "principal@mepcoschlenk.ac.in",
+        "Website": "https://www.mepcoschlenk.ac.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Chemical"],
+        "Staff": [
+          "Prof. Dr. D. Nageswara Rao - Principal",
+          "Dr. Sivakumar - HOD (CSE)",
+          "Prof. Ramachandran - HOD (ME)",
+          "Dr. Sundaram - HOD (ECE)",
+          "Ms. Lakshmi - Student Services"
+        ],
+        "Fees": {
+          "General": "₹1,25,000/year",
+          "SC/ST": "₹62,500/year",
+          "Hostel": "₹35,000/year",
+          "Other Charges": "₹15,000/year"
+        }
+      },
+      "kramkce": {
+        "College Name": "K. Ramakrishnan College of Engineering, Tiruchirappalli",
+        "College Code": "KRKCE-TRC-2007",
+        "Location": "Tiruchirappalli, Tamil Nadu",
+        "Established": "2007",
+        "Principal": "Prof. Dr. K. Gopinath",
+        "Email": "principal@krkce.ac.in",
+        "Website": "https://www.krkce.ac.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Prof. Dr. K. Gopinath - Principal",
+          "Dr. Bhaskar - HOD (CSE)",
+          "Prof. Murugesh - HOD (IT)",
+          "Dr. Rajendran - HOD (ME)",
+          "Ms. Priya - Placement Officer"
+        ],
+        "Fees": {
+          "General": "₹1,32,000/year",
+          "SC/ST": "₹66,000/year",
+          "Hostel": "₹36,000/year",
+          "Other Charges": "₹16,000/year"
+        }
+      },
+      "ksrce": {
+        "College Name": "K. S. Rangasamy College of Technology, Tiruchengode",
+        "College Code": "KSRCE-TRG-1998",
+        "Location": "Tiruchengode, Tamil Nadu",
+        "Established": "1998",
+        "Principal": "Prof. Dr. M. Sakthivel",
+        "Email": "principal@ksrce.ac.in",
+        "Website": "https://www.ksrce.ac.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Chemical", "Electrical"],
+        "Staff": [
+          "Prof. Dr. M. Sakthivel - Principal",
+          "Dr. Venkatesh - HOD (CSE)",
+          "Prof. Mohan - HOD (ME)",
+          "Dr. Rajesh - HOD (ECE)",
+          "Ms. Deepa - Academic Affairs"
+        ],
+        "Fees": {
+          "General": "₹1,28,000/year",
+          "SC/ST": "₹64,000/year",
+          "Hostel": "₹34,000/year",
+          "Other Charges": "₹15,000/year"
+        }
+      },
+      "mahendra": {
+        "College Name": "Mahendra Engineering College, Namakkal",
+        "College Code": "MEC-NAM-1998",
+        "Location": "Namakkal, Tamil Nadu",
+        "Established": "1998",
+        "Principal": "Prof. Dr. P. Balasubramaniyan",
+        "Email": "principal@mahendra.edu.in",
+        "Website": "https://www.mahendra.edu.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Electrical"],
+        "Staff": [
+          "Prof. Dr. P. Balasubramaniyan - Principal",
+          "Dr. Anand - HOD (CSE)",
+          "Prof. Srinivas - HOD (ME)",
+          "Dr. Ramesh - HOD (ECE)",
+          "Ms. Anjali - Student Support"
+        ],
+        "Fees": {
+          "General": "₹1,25,000/year",
+          "SC/ST": "₹62,500/year",
+          "Hostel": "₹33,000/year",
+          "Other Charges": "₹14,000/year"
+        }
+      },
+      "dmcet": {
+        "College Name": "Dr. Mahalingam College of Engineering and Technology, Pollachi",
+        "College Code": "DMCET-POL-2002",
+        "Location": "Pollachi, Tamil Nadu",
+        "Established": "2002",
+        "Principal": "Prof. Dr. D. Dinakaran",
+        "Email": "principal@dmce.ac.in",
+        "Website": "https://www.dmce.ac.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Prof. Dr. D. Dinakaran - Principal",
+          "Dr. Suresh - HOD (CSE)",
+          "Prof. Arun - HOD (IT)",
+          "Dr. Balamurugan - HOD (ME)",
+          "Ms. Divya - Placement Cell"
+        ],
+        "Fees": {
+          "General": "₹1,30,000/year",
+          "SC/ST": "₹65,000/year",
+          "Hostel": "₹35,000/year",
+          "Other Charges": "₹15,000/year"
+        }
+      },
+      "srkec": {
+        "College Name": "Sri Ramakrishna Engineering College, Coimbatore",
+        "College Code": "SRKEC-COI-2001",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "2001",
+        "Principal": "Prof. Dr. S. Karthikayan",
+        "Email": "principal@srkec.ac.in",
+        "Website": "https://www.srkec.ac.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Electrical"],
+        "Staff": [
+          "Prof. Dr. S. Karthikayan - Principal",
+          "Dr. Murugesh - HOD (CSE)",
+          "Prof. Sathish - HOD (ME)",
+          "Dr. Rajesh - HOD (ECE)",
+          "Ms. Pooja - Academic Coordination"
+        ],
+        "Fees": {
+          "General": "₹1,32,000/year",
+          "SC/ST": "₹66,000/year",
+          "Hostel": "₹35,000/year",
+          "Other Charges": "₹15,000/year"
+        }
+      },
+      "psgrkcw": {
+        "College Name": "P.S.G.R. Krishnammal College for Women, Coimbatore",
+        "College Code": "PSGRK-COI-1962",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "1962",
+        "Principal": "Prof. Dr. S. Kamala",
+        "Email": "principal@psgrkc.ac.in",
+        "Website": "https://www.psgrkc.ac.in",
+        "Departments": ["Science", "Arts", "Commerce", "Computer Science", "Physics", "Chemistry", "Mathematics"],
+        "Staff": [
+          "Prof. Dr. S. Kamala - Principal",
+          "Dr. Vijaya - HOD (Science)",
+          "Prof. Anitha - HOD (Arts)",
+          "Dr. Saranya - HOD (Commerce)",
+          "Ms. Priya - Academic Affairs"
+        ],
+        "Fees": {
+          "General": "₹65,000/year",
+          "SC/ST": "₹32,500/year",
+          "Hostel": "₹25,000/year",
+          "Other Charges": "₹10,000/year"
+        }
+      },
+      "wcc": {
+        "College Name": "Women's Christian College, Chennai",
+        "College Code": "WCC-CHE-1874",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1874",
+        "Principal": "Prof. Dr. Prema Devi",
+        "Email": "principal@wcc.edu.in",
+        "Website": "https://www.wcc.edu.in",
+        "Departments": ["Science", "Arts", "Commerce", "English", "History", "Economics"],
+        "Staff": [
+          "Prof. Dr. Prema Devi - Principal",
+          "Dr. Rajamanickam - HOD (Science)",
+          "Prof. Sathya - HOD (Arts)",
+          "Dr. Laxmi - HOD (Commerce)",
+          "Ms. Carol - Student Services"
+        ],
+        "Fees": {
+          "General": "₹60,000/year",
+          "SC/ST": "₹30,000/year",
+          "Hostel": "₹22,000/year",
+          "Other Charges": "₹8,000/year"
+        }
+      },
+      "queenmary": {
+        "College Name": "Queen Mary's College, Chennai",
+        "College Code": "QMC-CHE-1914",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1914",
+        "Principal": "Prof. Dr. L. Kalavathy",
+        "Email": "principal@qmc.edu.in",
+        "Website": "https://www.qmc.edu.in",
+        "Departments": ["Science", "Arts", "Commerce", "Physics", "Chemistry", "Biology"],
+        "Staff": [
+          "Prof. Dr. L. Kalavathy - Principal",
+          "Dr. Ramachandran - HOD (Science)",
+          "Prof. Mohan - HOD (Arts)",
+          "Dr. Srinivasan - HOD (Commerce)",
+          "Ms. Anjali - Academic Coordination"
+        ],
+        "Fees": {
+          "General": "₹62,000/year",
+          "SC/ST": "₹31,000/year",
+          "Hostel": "₹24,000/year",
+          "Other Charges": "₹9,000/year"
+        }
+      },
+      "ethiraj": {
+        "College Name": "Ethiraj College for Women, Chennai",
+        "College Code": "ECW-CHE-1873",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1873",
+        "Principal": "Prof. Dr. S. Prema Devi",
+        "Email": "principal@ethiraj.edu.in",
+        "Website": "https://www.ethiraj.edu.in",
+        "Departments": ["Science", "Arts", "Commerce", "English", "Psychology", "Sociology"],
+        "Staff": [
+          "Prof. Dr. S. Prema Devi - Principal",
+          "Dr. Rajesh - HOD (Science)",
+          "Prof. Deepa - HOD (Arts)",
+          "Dr. Lakshmi - HOD (Commerce)",
+          "Ms. Priya - Academic Affairs"
+        ],
+        "Fees": {
+          "General": "₹58,000/year",
+          "SC/ST": "₹29,000/year",
+          "Hostel": "₹20,000/year",
+          "Other Charges": "₹7,000/year"
+        }
+      },
+      "bishop": {
+        "College Name": "Bishop Heber College, Tiruchirappalli",
+        "College Code": "BHC-TRC-1927",
+        "Location": "Tiruchirappalli, Tamil Nadu",
+        "Established": "1927",
+        "Principal": "Prof. Rev. Dr. K. Veera Raghavan",
+        "Email": "principal@bhc.edu.in",
+        "Website": "https://www.bhc.edu.in",
+        "Departments": ["Science", "Arts", "Commerce", "English", "History", "Economics"],
+        "Staff": [
+          "Prof. Rev. Dr. K. Veera Raghavan - Principal",
+          "Dr. Santhosh - HOD (Science)",
+          "Prof. Ramesh - HOD (Arts)",
+          "Dr. Anand - HOD (Commerce)",
+          "Ms. Priya - Student Affairs"
+        ],
+        "Fees": {
+          "General": "₹55,000/year",
+          "SC/ST": "₹27,500/year",
+          "Hostel": "₹18,000/year",
+          "Other Charges": "₹6,000/year"
+        }
+      },
+      "stjosephs": {
+        "College Name": "St. Joseph's College, Tiruchirappalli",
+        "College Code": "SJC-TRC-1844",
+        "Location": "Tiruchirappalli, Tamil Nadu",
+        "Established": "1844",
+        "Principal": "Prof. Rev. Dr. E. L. Joel Vinod",
+        "Email": "principal@sjctnt.edu.in",
+        "Website": "https://www.sjctnt.edu.in",
+        "Departments": ["Science", "Arts", "Commerce", "English", "Physics", "Chemistry"],
+        "Staff": [
+          "Prof. Rev. Dr. E. L. Joel Vinod - Principal",
+          "Dr. Samuel - HOD (Science)",
+          "Prof. Thomas - HOD (Arts)",
+          "Dr. John - HOD (Commerce)",
+          "Ms. Clara - Academic Office"
+        ],
+        "Fees": {
+          "General": "₹52,000/year",
+          "SC/ST": "₹26,000/year",
+          "Hostel": "₹16,000/year",
+          "Other Charges": "₹5,000/year"
+        }
+      },
+      "american": {
+        "College Name": "American College, Madurai",
+        "College Code": "AMC-MAD-1857",
+        "Location": "Madurai, Tamil Nadu",
+        "Established": "1857",
+        "Principal": "Prof. Dr. P. Rajagopal",
+        "Email": "principal@americancollege.edu.in",
+        "Website": "https://www.americancollege.edu.in",
+        "Departments": ["Science", "Arts", "Commerce", "Economics", "English", "History"],
+        "Staff": [
+          "Prof. Dr. P. Rajagopal - Principal",
+          "Dr. Sundaram - HOD (Science)",
+          "Prof. Murugesh - HOD (Arts)",
+          "Dr. Prakash - HOD (Commerce)",
+          "Ms. Lakshmi - Student Services"
+        ],
+        "Fees": {
+          "General": "₹58,000/year",
+          "SC/ST": "₹29,000/year",
+          "Hostel": "₹20,000/year",
+          "Other Charges": "₹8,000/year"
+        }
+      },
+      "madurasc": {
+        "College Name": "The Madura College, Madurai",
+        "College Code": "TMC-MAD-1864",
+        "Location": "Madurai, Tamil Nadu",
+        "Established": "1864",
+        "Principal": "Prof. S. Sampath Kumar",
+        "Email": "principal@maduraacollege.org",
+        "Website": "https://www.maduraacollege.org",
+        "Departments": ["Science", "Arts", "Commerce", "English", "Mathematics", "Biology"],
+        "Staff": [
+          "Prof. S. Sampath Kumar - Principal",
+          "Dr. Anand - HOD (Science)",
+          "Prof. Balachandran - HOD (Arts)",
+          "Dr. Srinivasan - HOD (Commerce)",
+          "Ms. Divya - Academic Coordination"
+        ],
+        "Fees": {
+          "General": "₹54,000/year",
+          "SC/ST": "₹27,000/year",
+          "Hostel": "₹17,000/year",
+          "Other Charges": "₹6,000/year"
+        }
+      },
+      "fatima": {
+        "College Name": "Fatima College, Madurai",
+        "College Code": "FC-MAD-1886",
+        "Location": "Madurai, Tamil Nadu",
+        "Established": "1886",
+        "Principal": "Prof. Dr. Sr. M. Arockia Rani",
+        "Email": "principal@fatimacollege.edu.in",
+        "Website": "https://www.fatimacollege.edu.in",
+        "Departments": ["Science", "Arts", "Commerce", "English", "History", "Chemistry"],
+        "Staff": [
+          "Prof. Dr. Sr. M. Arockia Rani - Principal",
+          "Dr. Jayalakshmi - HOD (Science)",
+          "Prof. Monica - HOD (Arts)",
+          "Dr. Theresa - HOD (Commerce)",
+          "Ms. Bernadette - Student Services"
+        ],
+        "Fees": {
+          "General": "₹50,000/year",
+          "SC/ST": "₹25,000/year",
+          "Hostel": "₹15,000/year",
+          "Other Charges": "₹5,000/year"
+        }
+      },
+      "annamalai": {
+        "College Name": "Annamalai University, Chidambaram",
+        "College Code": "AU-CHI-1929",
+        "Location": "Chidambaram, Tamil Nadu",
+        "Established": "1929",
+        "Principal": "Prof. Dr. A. Saravanan",
+        "Email": "registrar@annamalaiuniversity.ac.in",
+        "Website": "https://www.annamalaiuniversity.ac.in",
+        "Departments": ["Science", "Arts", "Commerce", "Engineering", "Management"],
+        "Staff": [
+          "Prof. Dr. A. Saravanan - Vice-Chancellor",
+          "Dr. Ramakrishnan - Dean (Science)",
+          "Prof. Murugesh - Dean (Arts)",
+          "Dr. Sundaresh - Dean (Engineering)",
+          "Ms. Priya - Academic Registrar"
+        ],
+        "Fees": {
+          "General": "₹95,000/year",
+          "SC/ST": "₹47,500/year",
+          "Hostel": "₹32,000/year",
+          "Other Charges": "₹14,000/year"
+        }
+      },
+      "periyar": {
+        "College Name": "Periyar University, Salem",
+        "College Code": "PU-SAL-1997",
+        "Location": "Salem, Tamil Nadu",
+        "Established": "1997",
+        "Principal": "Prof. Dr. C. Duraisamy",
+        "Email": "registrar@periyaruniversity.ac.in",
+        "Website": "https://www.periyaruniversity.ac.in",
+        "Departments": ["Science", "Arts", "Commerce", "Engineering", "Management"],
+        "Staff": [
+          "Prof. Dr. C. Duraisamy - Vice-Chancellor",
+          "Dr. Subramaniam - Dean (Science)",
+          "Prof. Mohan - Dean (Arts)",
+          "Dr. Ramesh - Dean (Commerce)",
+          "Ms. Kavya - Placement Officer"
+        ],
+        "Fees": {
+          "General": "₹90,000/year",
+          "SC/ST": "₹45,000/year",
+          "Hostel": "₹30,000/year",
+          "Other Charges": "₹12,000/year"
+        }
+      },
+      "msu": {
+        "College Name": "Manonmaniam Sundaranar University, Tirunelveli",
+        "College Code": "MSU-TNL-1990",
+        "Location": "Tirunelveli, Tamil Nadu",
+        "Established": "1990",
+        "Principal": "Prof. Dr. K. Gurunathan",
+        "Email": "registrar@msuniv.ac.in",
+        "Website": "https://www.msuniv.ac.in",
+        "Departments": ["Science", "Arts", "Commerce", "Engineering", "Management"],
+        "Staff": [
+          "Prof. Dr. K. Gurunathan - Vice-Chancellor",
+          "Dr. Jayakumar - Dean (Science)",
+          "Prof. Srinivasan - Dean (Arts)",
+          "Dr. Prakash - Dean (Engineering)",
+          "Ms. Deepa - Academic Affairs"
+        ],
+        "Fees": {
+          "General": "₹85,000/year",
+          "SC/ST": "₹42,500/year",
+          "Hostel": "₹28,000/year",
+          "Other Charges": "₹11,000/year"
+        }
+      },
+      "tnau": {
+        "College Name": "Tamil Nadu Agricultural University, Coimbatore",
+        "College Code": "TNAU-COI-1971",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "1971",
+        "Principal": "Prof. Dr. K. Ramasamy",
+        "Email": "registrar@tnau.ac.in",
+        "Website": "https://www.tnau.ac.in",
+        "Departments": ["Agriculture", "Horticulture", "Agricultural Engineering", "Agricultural Economics", "Soil Science"],
+        "Staff": [
+          "Prof. Dr. K. Ramasamy - Vice-Chancellor",
+          "Dr. Ramesh - Dean (Agriculture)",
+          "Prof. Sundaram - Dean (Horticulture)",
+          "Dr. Arun - Dean (Engineering)",
+          "Ms. Priya - Admissions"
+        ],
+        "Fees": {
+          "General": "₹1,10,000/year",
+          "SC/ST": "₹55,000/year",
+          "Hostel": "₹38,000/year",
+          "Other Charges": "₹16,000/year"
+        }
+      },
+      "tnmgu": {
+        "College Name": "Tamil Nadu Dr. M.G.R. Medical University, Chennai",
+        "College Code": "TNMGU-CHE-1996",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1996",
+        "Principal": "Prof. Dr. A. Sukumaran",
+        "Email": "registrar@tnmgrmu.ac.in",
+        "Website": "https://www.tnmgrmu.ac.in",
+        "Departments": ["Medicine", "Surgery", "Pediatrics", "Obstetrics", "Anesthesia", "Radiology"],
+        "Staff": [
+          "Prof. Dr. A. Sukumaran - Vice-Chancellor",
+          "Dr. Venkatesh - Dean (Medicine)",
+          "Prof. Ramakrishnan - Dean (Surgery)",
+          "Dr. Jayachandran - Dean (Pediatrics)",
+          "Ms. Divya - Student Services"
+        ],
+        "Fees": {
+          "General": "₹3,00,000/year",
+          "SC/ST": "₹1,50,000/year",
+          "Hostel": "₹80,000/year",
+          "Other Charges": "₹50,000/year"
+        }
+      },
+      "tanuvas": {
+        "College Name": "Tamil Nadu Veterinary and Animal Sciences University, Chennai",
+        "College Code": "TANUVAS-CHE-1989",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1989",
+        "Principal": "Prof. Dr. B. Anandan",
+        "Email": "registrar@tanuvas.ac.in",
+        "Website": "https://www.tanuvas.ac.in",
+        "Departments": ["Veterinary Medicine", "Animal Husbandry", "Veterinary Surgery", "Animal Genetics", "Veterinary Pathology"],
+        "Staff": [
+          "Prof. Dr. B. Anandan - Vice-Chancellor",
+          "Dr. Sathish - Dean (Vet Medicine)",
+          "Prof. Murugesh - Dean (Animal Husbandry)",
+          "Dr. Ramesh - Dean (Surgery)",
+          "Ms. Pooja - Academic Coordination"
+        ],
+        "Fees": {
+          "General": "₹1,50,000/year",
+          "SC/ST": "₹75,000/year",
+          "Hostel": "₹45,000/year",
+          "Other Charges": "₹22,000/year"
+        }
+      },
+      "tamiltamil": {
+        "College Name": "Tamil University, Thanjavur",
+        "College Code": "TU-THJ-1981",
+        "Location": "Thanjavur, Tamil Nadu",
+        "Established": "1981",
+        "Principal": "Prof. Dr. K. Selvaraj",
+        "Email": "registrar@tamiluniversity.ac.in",
+        "Website": "https://www.tamiluniversity.ac.in",
+        "Departments": ["Tamil Language", "Tamil Literature", "Historical Studies", "Linguistic Studies", "Cultural Studies"],
+        "Staff": [
+          "Prof. Dr. K. Selvaraj - Vice-Chancellor",
+          "Dr. Ramakrishnan - Dean (Tamil)",
+          "Prof. Mohan - Dean (Literature)",
+          "Dr. Srinivasan - Dean (History)",
+          "Ms. Lakshmi - Academic Affairs"
+        ],
+        "Fees": {
+          "General": "₹70,000/year",
+          "SC/ST": "₹35,000/year",
+          "Hostel": "₹25,000/year",
+          "Other Charges": "₹10,000/year"
+        }
+      },
+      "veltech": {
+        "College Name": "Vel Tech Rangarajan Dr. Sagunthala R&D Institute, Chennai",
+        "College Code": "VT-CHE-1981",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1981",
+        "Principal": "Dr. Sekar Viswanathan",
+        "Email": "principal@veltech.edu.in",
+        "Website": "https://www.veltech.edu.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Electrical", "Information Technology"],
+        "Staff": [
+          "Dr. Sekar Viswanathan - Chancellor",
+          "Prof. Anand - HOD (CSE)",
+          "Dr. Balachandran - HOD (IT)",
+          "Prof. Sathish - HOD (ME)",
+          "Ms. Divya - Placement Director"
+        ],
+        "Fees": {
+          "General": "₹1,60,000/year",
+          "SC/ST": "₹80,000/year",
+          "Hostel": "₹43,000/year",
+          "Other Charges": "₹20,000/year"
+        }
+      },
+      "dmu": {
+        "College Name": "Dr. M.G.R. Educational and Research Institute, Chennai",
+        "College Code": "DMGR-CHE-2001",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "2001",
+        "Principal": "Prof. Dr. V. Rajesh",
+        "Email": "principal@dmedu.in",
+        "Website": "https://www.dmedu.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Information Technology", "Biomedical"],
+        "Staff": [
+          "Prof. Dr. V. Rajesh - Vice-Chancellor",
+          "Dr. Kumar - HOD (CSE)",
+          "Prof. Ramesh - HOD (IT)",
+          "Dr. Jayakumar - HOD (BME)",
+          "Ms. Priya - Student Services"
+        ],
+        "Fees": {
+          "General": "₹1,55,000/year",
+          "SC/ST": "₹77,500/year",
+          "Hostel": "₹41,000/year",
+          "Other Charges": "₹19,000/year"
+        }
+      },
+      "jeppiaar": {
+        "College Name": "Jeppiaar Engineering College, Chennai",
+        "College Code": "JEC-CHE-1994",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1994",
+        "Principal": "Prof. Dr. M. Sukumaran",
+        "Email": "principal@jec.ac.in",
+        "Website": "https://www.jec.ac.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Electrical"],
+        "Staff": [
+          "Prof. Dr. M. Sukumaran - Principal",
+          "Dr. Anand - HOD (CSE)",
+          "Prof. Sathyam - HOD (IT)",
+          "Dr. Ramesh - HOD (ECE)",
+          "Ms. Pooja - Placement Officer"
+        ],
+        "Fees": {
+          "General": "₹1,50,000/year",
+          "SC/ST": "₹75,000/year",
+          "Hostel": "₹40,000/year",
+          "Other Charges": "₹18,000/year"
+        }
+      },
+      "sjit": {
+        "College Name": "St. Joseph's Institute of Technology, Chennai",
+        "College Code": "SJIT-CHE-2002",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "2002",
+        "Principal": "Prof. Rev. Dr. K. Martin",
+        "Email": "principal@sjit.ac.in",
+        "Website": "https://www.sjit.ac.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Information Technology"],
+        "Staff": [
+          "Prof. Rev. Dr. K. Martin - Principal",
+          "Dr. Sathish - HOD (CSE)",
+          "Prof. Thomas - HOD (IT)",
+          "Dr. John - HOD (ECE)",
+          "Ms. Clara - Academic Affairs"
+        ],
+        "Fees": {
+          "General": "₹1,45,000/year",
+          "SC/ST": "₹72,500/year",
+          "Hostel": "₹38,000/year",
+          "Other Charges": "₹17,000/year"
+        }
+      },
+      "rmk": {
+        "College Name": "R.M.K. Engineering College, Chennai",
+        "College Code": "RMKEC-CHE-1997",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1997",
+        "Principal": "Prof. Dr. R. Krishnamurthy",
+        "Email": "principal@rmkec.ac.in",
+        "Website": "https://www.rmkec.ac.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Prof. Dr. R. Krishnamurthy - Principal",
+          "Dr. Murugesh - HOD (CSE)",
+          "Prof. Sathish - HOD (IT)",
+          "Dr. Ramesh - HOD (ME)",
+          "Ms. Divya - Placement Cell"
+        ],
+        "Fees": {
+          "General": "₹1,48,000/year",
+          "SC/ST": "₹74,000/year",
+          "Hostel": "₹39,000/year",
+          "Other Charges": "₹17,500/year"
+        }
+      },
+      "rmd": {
+        "College Name": "R.M.D. Engineering College, Chennai",
+        "College Code": "RMDEC-CHE-1997",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1997",
+        "Principal": "Prof. Dr. S. Rajendra Prasad",
+        "Email": "principal@rmdec.ac.in",
+        "Website": "https://www.rmdec.ac.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Information Technology"],
+        "Staff": [
+          "Prof. Dr. S. Rajendra Prasad - Principal",
+          "Dr. Balachandran - HOD (CSE)",
+          "Prof. Arun - HOD (IT)",
+          "Dr. Suresh - HOD (ME)",
+          "Ms. Anjali - Student Services"
+        ],
+        "Fees": {
+          "General": "₹1,46,000/year",
+          "SC/ST": "₹73,000/year",
+          "Hostel": "₹38,500/year",
+          "Other Charges": "₹17,000/year"
+        }
+      },
+      "panimalar": {
+        "College Name": "Panimalar Engineering College, Chennai",
+        "College Code": "PEC-CHE-1999",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1999",
+        "Principal": "Prof. Dr. P. Rathinasamy",
+        "Email": "principal@panimalar.edu.in",
+        "Website": "https://www.panimalar.edu.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Prof. Dr. P. Rathinasamy - Principal",
+          "Dr. Venkatesh - HOD (CSE)",
+          "Prof. Sriram - HOD (IT)",
+          "Dr. Jayakumar - HOD (ECE)",
+          "Ms. Priya - Academic Coordination"
+        ],
+        "Fees": {
+          "General": "₹1,42,000/year",
+          "SC/ST": "₹71,000/year",
+          "Hostel": "₹37,000/year",
+          "Other Charges": "₹16,500/year"
+        }
+      },
+      "dhanalakshmi": {
+        "College Name": "Dhanalakshmi College of Engineering, Chennai",
+        "College Code": "DCE-CHE-2007",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "2007",
+        "Principal": "Prof. Dr. K. Sundararajan",
+        "Email": "principal@dce.edu.in",
+        "Website": "https://www.dce.edu.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Information Technology"],
+        "Staff": [
+          "Prof. Dr. K. Sundararajan - Principal",
+          "Dr. Anand - HOD (CSE)",
+          "Prof. Ramesh - HOD (IT)",
+          "Dr. Sathish - HOD (ME)",
+          "Ms. Kavya - Placement Officer"
+        ],
+        "Fees": {
+          "General": "₹1,38,000/year",
+          "SC/ST": "₹69,000/year",
+          "Hostel": "₹36,000/year",
+          "Other Charges": "₹16,000/year"
+        }
+      },
+      "sriram": {
+        "College Name": "Sri Sairam Engineering College, Chennai",
+        "College Code": "SSEC-CHE-1999",
+        "Location": "Chennai, Tamil Nadu",
+        "Established": "1999",
+        "Principal": "Prof. Dr. S. Suresh",
+        "Email": "principal@sairamuniversity.edu.in",
+        "Website": "https://www.sairamuniversity.edu.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Electrical"],
+        "Staff": [
+          "Prof. Dr. S. Suresh - Principal",
+          "Dr. Kumar - HOD (CSE)",
+          "Prof. Balachandran - HOD (IT)",
+          "Dr. Ramesh - HOD (ECE)",
+          "Ms. Divya - Student Affairs"
+        ],
+        "Fees": {
+          "General": "₹1,52,000/year",
+          "SC/ST": "₹76,000/year",
+          "Hostel": "₹41,000/year",
+          "Other Charges": "₹19,000/year"
+        }
+      },
+      "srivenkateswara": {
+        "College Name": "Sri Venkateswara College of Engineering, Sriperumbudur",
+        "College Code": "SVCE-SPB-2001",
+        "Location": "Sriperumbudur, Tamil Nadu",
+        "Established": "2001",
+        "Principal": "Prof. Dr. G. Ananthakumar",
+        "Email": "principal@svce.ac.in",
+        "Website": "https://www.svce.ac.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Electrical"],
+        "Staff": [
+          "Prof. Dr. G. Ananthakumar - Principal",
+          "Dr. Subramaniam - HOD (CSE)",
+          "Prof. Sathish - HOD (IT)",
+          "Dr. Rajesh - HOD (ME)",
+          "Ms. Anjali - Placement Cell"
+        ],
+        "Fees": {
+          "General": "₹1,50,000/year",
+          "SC/ST": "₹75,000/year",
+          "Hostel": "₹40,000/year",
+          "Other Charges": "₹18,000/year"
+        }
+      },
+      "karunya": {
+        "College Name": "Karunya Institute of Technology and Sciences, Coimbatore",
+        "College Code": "KITS-COI-1986",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "1986",
+        "Principal": "Prof. Dr. P. Paul Raj",
+        "Email": "principal@karunya.edu",
+        "Website": "https://www.karunya.edu",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Biomedical"],
+        "Staff": [
+          "Prof. Dr. P. Paul Raj - Vice-Chancellor",
+          "Dr. Ramakrishnan - HOD (CSE)",
+          "Prof. Sriram - HOD (IT)",
+          "Dr. Balachandran - HOD (BME)",
+          "Ms. Priya - Student Services"
+        ],
+        "Fees": {
+          "General": "₹1,65,000/year",
+          "SC/ST": "₹82,500/year",
+          "Hostel": "₹44,000/year",
+          "Other Charges": "₹20,000/year"
+        }
+      },
+      "kpr": {
+        "College Name": "KPR Institute of Engineering and Technology, Coimbatore",
+        "College Code": "KPR-COI-1996",
+        "Location": "Coimbatore, Tamil Nadu",
+        "Established": "1996",
+        "Principal": "Prof. Dr. K. Sivakumar",
+        "Email": "principal@kpriet.ac.in",
+        "Website": "https://www.kpriet.ac.in",
+        "Departments": ["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil"],
+        "Staff": [
+          "Prof. Dr. K. Sivakumar - Principal",
+          "Dr. Mohan - HOD (CSE)",
+          "Prof. Sathish - HOD (IT)",
+          "Dr. Ramesh - HOD (ECE)",
+          "Ms. Kavya - Academic Affairs"
+        ],
+        "Fees": {
+          "General": "₹1,40,000/year",
+          "SC/ST": "₹70,000/year",
+          "Hostel": "₹37,000/year",
+          "Other Charges": "₹16,000/year"
+        }
+      },
+      "prist": {
+        "College Name": "PRIST University, Thanjavur",
+        "College Code": "PRIST-THJ-1985",
+        "Location": "Thanjavur, Tamil Nadu",
+        "Established": "1985",
+        "Principal": "Prof. Dr. S. Natesan",
+        "Email": "principal@prist.ac.in",
+        "Website": "https://www.prist.ac.in",
+        "Departments": ["Computer Science", "Electronics", "Mechanical", "Civil", "Information Technology"],
+        "Staff": [
+          "Prof. Dr. S. Natesan - Chancellor",
+          "Dr. Jayakumar - HOD (CSE)",
+          "Prof. Murugesh - HOD (IT)",
+          "Dr. Srinivasan - HOD (ME)",
+          "Ms. Deepa - Placement Officer"
+        ],
+        "Fees": {
+          "General": "₹1,35,000/year",
+          "SC/ST": "₹67,500/year",
+          "Hostel": "₹35,000/year",
+          "Other Charges": "₹15,000/year"
+        }
+      },
+      "gct": {
+        "College Name": "Government College of Engineering, Erode",
+        "College Code": "GCE-ERD-1959",
+        "Location": "Erode, Tamil Nadu",
+        "Established": "1959",
+        "Principal": "Prof. Dr. M. Rajasekaran",
+        "Email": "principal@gceerode.ac.in",
+        "Website": "https://www.gceerode.ac.in",
+        "Departments": ["Computer Science", "Mechanical", "Civil", "Electrical", "Electronics"],
+        "Staff": [
+          "Prof. Dr. M. Rajasekaran - Principal",
+          "Dr. Sathish - HOD (CSE)",
+          "Prof. Balamurugan - HOD (ME)",
+          "Dr. Selvan - HOD (EE)",
+          "Ms. Anjali - Student Services"
+        ],
+        "Fees": {
+          "General": "₹1,18,000/year",
+          "SC/ST": "₹59,000/year",
+          "Hostel": "₹33,000/year",
+          "Other Charges": "₹14,500/year"
+        }
+      },
+      "gct2": {
+        "College Name": "Government College of Engineering, Tiruppur",
+        "College Code": "GCE-TRP-1981",
+        "Location": "Tiruppur, Tamil Nadu",
+        "Established": "1981",
+        "Principal": "Prof. K. Ramakrishnan",
+        "Email": "principal@gcet.ac.in",
+        "Website": "https://www.gcet.ac.in",
+        "Departments": ["Computer Science", "Mechanical", "Civil", "Electrical", "Electronics"],
+        "Staff": [
+          "Prof. K. Ramakrishnan - Principal",
+          "Dr. Murugesh - HOD (CSE)",
+          "Prof. Srinivas - HOD (ME)",
+          "Dr. Prakash - HOD (EE)",
+          "Ms. Priya - Academic Coordination"
+        ],
+        "Fees": {
+          "General": "₹1,16,000/year",
+          "SC/ST": "₹58,000/year",
+          "Hostel": "₹32,000/year",
+          "Other Charges": "₹14,000/year"
+        }
+      },
+      "gcek": {
+        "College Name": "Government College of Engineering, Karur",
+        "College Code": "GCE-KAR-1998",
+        "Location": "Karur, Tamil Nadu",
+        "Established": "1998",
+        "Principal": "Prof. S. Anantharamakrishnan",
+        "Email": "principal@gcekarur.ac.in",
+        "Website": "https://www.gcekarur.ac.in",
+        "Departments": ["Computer Science", "Mechanical", "Civil", "Electrical", "Electronics"],
+        "Staff": [
+          "Prof. S. Anantharamakrishnan - Principal",
+          "Dr. Jayakumar - HOD (CSE)",
+          "Prof. Ramesh - HOD (ME)",
+          "Dr. Sathish - HOD (EE)",
+          "Ms. Kavya - Student Affairs"
+        ],
+        "Fees": {
+          "General": "₹1,17,000/year",
+          "SC/ST": "₹58,500/year",
+          "Hostel": "₹32,500/year",
+          "Other Charges": "₹14,200/year"
+        }
+      },
+      "ucearni": {
+        "College Name": "University College of Engineering, Arni",
+        "College Code": "UCE-ARN-2007",
+        "Location": "Arni, Tamil Nadu",
+        "Established": "2007",
+        "Principal": "Prof. Dr. T. Jayachandra",
+        "Email": "principal@arni.ac.in",
+        "Website": "https://www.arni.ac.in",
+        "Departments": ["Computer Science", "Mechanical", "Civil", "Electrical", "Electronics"],
+        "Staff": [
+          "Prof. Dr. T. Jayachandra - Principal",
+          "Dr. Sathish - HOD (CSE)",
+          "Prof. Mohan - HOD (ME)",
+          "Dr. Ramesh - HOD (EE)",
+          "Ms. Deepa - Placement Officer"
+        ],
+        "Fees": {
+          "General": "₹1,15,000/year",
+          "SC/ST": "₹57,500/year",
+          "Hostel": "₹31,500/year",
+          "Other Charges": "₹13,500/year"
+        }
+      },
+      "ucep": {
+        "College Name": "University College of Engineering, Pattukkottai",
+        "College Code": "UCE-PTK-2006",
+        "Location": "Pattukkottai, Tamil Nadu",
+        "Established": "2006",
+        "Principal": "Prof. K. Selvaraj",
+        "Email": "principal@ucep.ac.in",
+        "Website": "https://www.ucep.ac.in",
+        "Departments": ["Computer Science", "Mechanical", "Civil", "Electrical", "Electronics"],
+        "Staff": [
+          "Prof. K. Selvaraj - Principal",
+          "Dr. Anand - HOD (CSE)",
+          "Prof. Balachandran - HOD (ME)",
+          "Dr. Jayakumar - HOD (EE)",
+          "Ms. Priya - Academic Affairs"
+        ],
+        "Fees": {
+          "General": "₹1,14,000/year",
+          "SC/ST": "₹57,000/year",
+          "Hostel": "₹31,000/year",
+          "Other Charges": "₹13,000/year"
+        }
+      }
+    };
+
+    function searchCollege() {
+      const collegeName = document.getElementById("collegeName").value.trim().toLowerCase();
+      const errorMsg = document.getElementById("errorMsg");
+      const detailsSection = document.getElementById("details");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const suggestionsDropdown = document.getElementById("suggestionsDropdown");
+
+      // Hide suggestions
+      suggestionsDropdown.classList.remove("show");
+
+      // Clear previous messages
+      errorMsg.style.display = "none";
+      errorMsg.textContent = "";
+
+      if (!collegeName) {
+        errorMsg.textContent = "Please enter a college name.";
+        errorMsg.style.display = "block";
+        detailsSection.classList.remove("show");
+        downloadBtn.classList.remove("show");
+        return;
+      }
+
+      if (!collegeDatabase[collegeName]) {
+        detailsSection.classList.remove("show");
+        downloadBtn.classList.remove("show");
+        return;
+      }
+
+      currentCollege = collegeDatabase[collegeName];
+
+      // Display college details
+      const departmentsList = currentCollege.Departments.map(d => `<li>${d}</li>`).join("");
+      const staffList = currentCollege.Staff.map(s => `<li>${s}</li>`).join("");
+
+      detailsSection.innerHTML = `
+        <div class="detail-group">
+          <h3>Basic Information</h3>
+          <div class="detail-grid">
+            <div class="detail">
+              <small>College Name</small>
+              <strong>${currentCollege["College Name"]}</strong>
+            </div>
+            <div class="detail">
+              <small>College Code</small>
+              <strong>${currentCollege["College Code"]}</strong>
+            </div>
+            <div class="detail">
+              <small>Location</small>
+              <strong>${currentCollege.Location}</strong>
+            </div>
+            <div class="detail">
+              <small>Established</small>
+              <strong>${currentCollege.Established}</strong>
+            </div>
+            <div class="detail">
+              <small>Principal</small>
+              <strong>${currentCollege.Principal}</strong>
+            </div>
+            <div class="detail">
+              <small>Email</small>
+              <strong>${currentCollege.Email}</strong>
+            </div>
+            <div class="detail">
+              <small>Official Website</small>
+              <strong><a href="${currentCollege.Website}" target="_blank">Click Here</a></strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-group">
+          <h3>Available Departments</h3>
+          <div class="detail">
+            <ul class="departments-list">${departmentsList}</ul>
+          </div>
+        </div>
+
+        <div class="detail-group">
+          <h3>Faculty & Staff</h3>
+          <div class="detail">
+            <ul class="staff-list">${staffList}</ul>
+          </div>
+        </div>
+      `;
+
+      detailsSection.classList.add("show");
+      downloadBtn.classList.add("show");
+    }
+
+    function showSuggestions() {
+      const input = document.getElementById("collegeName").value.trim().toLowerCase();
+      const suggestionsDropdown = document.getElementById("suggestionsDropdown");
+
+      if (!input) {
+        suggestionsDropdown.classList.remove("show");
+        return;
+      }
+
+      // Filter colleges based on input
+      const matches = Object.keys(collegeDatabase).filter(key => {
+        const collegeName = collegeDatabase[key]["College Name"].toLowerCase();
+        return collegeName.includes(input) || key.includes(input);
+      });
+
+      if (matches.length === 0) {
+        suggestionsDropdown.classList.remove("show");
+        return;
+      }
+
+      // Display suggestions
+      suggestionsDropdown.innerHTML = matches
+        .slice(0, 8) // Limit to 8 suggestions
+        .map(key => {
+          const college = collegeDatabase[key];
+          return `
+            <div class="suggestion-item" onclick="selectCollege('${key}', '${college["College Name"].replace(/'/g, "\\'")}')" title="${college["College Name"]}">
+              <strong>${college["College Name"]}</strong>
+              <br/>
+              <small style="color: #6b7280;">${college.Location}</small>
+            </div>
+          `;
+        })
+        .join("");
+
+      suggestionsDropdown.classList.add("show");
+    }
+
+    function selectCollege(key, name) {
+      document.getElementById("collegeName").value = key;
+      document.getElementById("suggestionsDropdown").classList.remove("show");
+      searchCollege();
+    }
+
+    // Close suggestions when clicking outside
+    document.addEventListener("click", function(event) {
+      const searchInput = document.getElementById("collegeName");
+      const suggestionsDropdown = document.getElementById("suggestionsDropdown");
+      if (!event.target.closest(".search-section")) {
+        suggestionsDropdown.classList.remove("show");
+      }
+    });
+
+    function downloadCollegeDetails() {
+      if (!currentCollege) return;
+
+      let csvContent = "Field,Details\n";
+      csvContent += `"College Name","${currentCollege["College Name"]}"\n`;
+      csvContent += `"College Code","${currentCollege["College Code"]}"\n`;
+      csvContent += `"Location","${currentCollege.Location}"\n`;
+      csvContent += `"Established","${currentCollege.Established}"\n`;
+      csvContent += `"Principal","${currentCollege.Principal}"\n`;
+      csvContent += `"Email","${currentCollege.Email}"\n`;
+      csvContent += `"Website","${currentCollege.Website}"\n`;
+      csvContent += `"Departments","${currentCollege.Departments.join(', ')}"\n`;
+      csvContent += "\nStaff Members\n";
+      currentCollege.Staff.forEach(staff => {
+        csvContent += `"${staff}"\n`;
+      });
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${currentCollege["College Name"].replace(/\s+/g, '-')}.csv`;
+      link.click();
+
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
